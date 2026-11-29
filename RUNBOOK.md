@@ -1,5 +1,8 @@
 # Team 25 (HotBox) -- Module 2 runbook
 
+**Setup after cloning:** copy the course's `speech_pool.npz` (13 MB, not in this repo) next to `team_audio.py`, then
+`python3 -m venv .venv && .venv/bin/pip install numpy pyserial matplotlib`.
+
 ## Already done (no board needed)
 
 | Part | Where |
