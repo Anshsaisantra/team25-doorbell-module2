@@ -7,3 +7,4 @@ tests/feat_host
 .omc/
 speech_pool.npz
 results/dataset_team25_numpy_preview.npz
+TEAMS.csv
