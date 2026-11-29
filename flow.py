@@ -44,6 +44,11 @@ def open_board(port, baud=921600, tries=15):
         b.ser.reset_input_buffer()
         time.sleep(0.3)
     b.close()
+    if baud != 2_000_000 and tries > 2:
+        # the COM port may still be at 2 Mbaud from an earlier run (the board only resets it on reboot)
+        b = open_board(port, 2_000_000, tries=2)
+        b.set_baud(baud)
+        return b
     raise RuntimeError(f"no PONG from {port} at {baud} baud (sketch flashed? right port? press RST)")
 
 

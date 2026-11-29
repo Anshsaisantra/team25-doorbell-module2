@@ -118,7 +118,8 @@ def board(a):
     step("m3_board", a, lambda: m3_features.board(usb, com))
     step("m2_board_limits", a, lambda: m2_storage.board_limits(main))
     step("m4_speed_limits", a, lambda: m4_dataset.speed_limits(usb, com))
-    step("m4_board", a, lambda: m4_dataset.board(main, "USB" if usb else "COM"))
+    # memo design: the full run goes over COM at 2 Mbaud when the COM port is there
+    step("m4_board", a, lambda: m4_dataset.board(com, "COM", baud=2_000_000) if com else m4_dataset.board(usb, "USB"))
     for b in (usb, com):
         if b:
             b.close()
@@ -212,7 +213,7 @@ Words are synthetic TTS voices from `speech_pool.npz`; the room adds noise, {J['
 and a {J['m2_offline']['room']['whine']:.0f} Hz regulator whine.
 
 **Stream settings.** 16 kHz with the mic's anti-alias filter, int16, S = 1.0, 320 samples per packet, speed = 1
-(real time), port {(o or {}).get('port', 'USB')}. Features computed on the ESP32-S3: win 480 (30 ms), hop 320 (20 ms),
+(real time), port {(o or {}).get('port', 'USB')}{f" at {o['baud']:,} baud" if (o or {}).get('baud') else ""}. Features computed on the ESP32-S3: win 480 (30 ms), hop 320 (20 ms),
 nfft 512, 40 HTK mel bands 20 Hz..8 kHz, 10 log10(max(band, 1e-10)).
 
 **Frames per class (clean, not straddling).** {fc}. 49 clean frames per clip; frame 49 of every clip straddles

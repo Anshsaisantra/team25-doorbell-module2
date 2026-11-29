@@ -15,7 +15,8 @@
    200
   ]
  },
- "port": "USB",
+ "port": "COM",
+ "baud": 2000000,
  "full": {
   "ok": true,
   "expected_features": 7199,
@@ -23,7 +24,7 @@
   "bad_crc_back": 0,
   "packets_sent": 7200,
   "bytes_sent": 4608000,
-  "send_seconds": 144.00030133221298,
+  "send_seconds": 144.00048158317804,
   "audio_seconds": 144.0,
   "board": {
    "why": "end",
@@ -38,9 +39,9 @@
    "store_full": 0,
    "features": 7199,
    "max_us": 729,
-   "avg_us": 668,
+   "avg_us": 669,
    "uart_errors": 0,
-   "ms": 143987
+   "ms": 143988
   },
   "ready": {
    "fs": 16000,
@@ -54,11 +55,11 @@
    "cap": 4608000
   },
   "n_features": 7199,
-  "compute_us_mean": 668.5453535213225,
+  "compute_us_mean": 669.5627170440339,
   "compute_us_max": 729,
-  "lag_s_median": 0.014322124421596527,
-  "lag_s_max": 0.023768125101923943,
-  "lag_s_last": 0.014351957477629185
+  "lag_s_median": 0.01559549942612648,
+  "lag_s_max": 0.021214500069618225,
+  "lag_s_last": 0.01572454161942005
  },
  "full_counts": {
   "packets_sent": 7200,
@@ -99,7 +100,7 @@
  },
  "save": {
   "n": 4608000,
-  "us": 10223414,
+  "us": 34945953,
   "crc": 3335744388
  },
  "skip": {
@@ -110,7 +111,7 @@
    "bad_crc_back": 0,
    "packets_sent": 7197,
    "bytes_sent": 4608000,
-   "send_seconds": 144.00034991651773,
+   "send_seconds": 144.00033116620034,
    "audio_seconds": 144.0,
    "board": {
     "why": "end",
@@ -124,10 +125,10 @@
     "where": "none",
     "store_full": 0,
     "features": 7194,
-    "max_us": 731,
-    "avg_us": 667,
+    "max_us": 733,
+    "avg_us": 668,
     "uart_errors": 0,
-    "ms": 143987
+    "ms": 143988
    },
    "ready": {
     "fs": 16000,
@@ -141,11 +142,11 @@
     "cap": 0
    },
    "n_features": 7194,
-   "compute_us_mean": 667.944676118988,
-   "compute_us_max": 731,
-   "lag_s_median": 0.014310124795883894,
-   "lag_s_max": 0.019604332745075226,
-   "lag_s_last": 0.014413665980100632
+   "compute_us_mean": 668.6880733944954,
+   "compute_us_max": 733,
+   "lag_s_median": 0.01566804153844714,
+   "lag_s_max": 0.019638541154563427,
+   "lag_s_last": 0.015536375343799591
   },
   "counts": {
    "packets_sent": 7197,

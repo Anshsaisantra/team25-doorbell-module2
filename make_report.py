@@ -69,6 +69,9 @@ m5 = {(r["setting"], r["source"]): r for r in g("m5_results", d=[]) or []}
 m5_main = m5.get(("i16_S1", "board")) or m5.get(("i16_S1", "numpy-sim"), {})
 usb_limits = [r for r in g("m4_speed_limits", d=[]) or [] if r["port"] == "USB"]
 usb_max = max([r["speed"] for r in usb_limits if r["zero_loss"]], default=NA)
+com2m = [r["audio_seconds"] / r["send_seconds"] for r in g("m4_speed_limits", d=[]) or []
+         if r["port"] == "COM" and r["baud"] == 2_000_000 and r["zero_loss"]]
+com2m_max = f"{max(com2m):.1f}" if com2m else NA
 ach = lambda r: r["audio_seconds"] / r["send_seconds"]
 com_ok = bool(rows_where("m1_board", "speed0", port="COM"))
 COM_NOTE = ("" if com_ok else "\n> **Note:** the COM (USB-UART bridge) port did not enumerate on our laptop during these runs, "
@@ -199,7 +202,7 @@ A(f"### 3. Prediction\nSamples {n(p4.get('samples'))}; packets {n(p4.get('packet
   f"1 + (2,304,000 - 480) / 320 = {n(p4.get('feature_frames'))}. {n(p4.get('frames_inside_a_clip'))} lie inside one clip and "
   f"{n(p4.get('frames_straddling'))} straddle two. With skip = (10, 11, 200), the frames that overlap the missing samples are lost: "
   f"{p4.get('skip_lost_frames_pred')}.\n")
-A("### 4. Method\nFull run at speed = 1 on USB with `store=psram`. `check_counts()` compares every count with the prediction. The board fix: "
+A("### 4. Method\nFull run at speed = 1 on the COM port at 2,000,000 baud with `store=psram`. `check_counts()` compares every count with the prediction. The board fix: "
   "when the sequence number jumps, the board adds the missing samples to its sample count, writes zeros into the stored copy, drops the "
   "half-filled window and restarts on the next multiple of hop. Each frame is numbered first_sample / hop, so a later frame can never take an "
   "earlier frame's number or label. Labels come from first_sample // 16000 and `clip_list()`. Frames that straddle two clips are kept but "
@@ -260,7 +263,9 @@ A("### 8. LLM log\n" + llm_block("[TEAM]"))
 A("\n## Commitment memo to the client\n")
 A(f"""- **Sampling:** 16 kHz, with the mic's anti-alias filter on, int16, S = 1.0. S is fixed at the mic's full scale, so no listening is
   needed first; our loudest word peaks at {n(o2.get('dataset_peak'), '.2f')}, 2.7 dB below clipping, with {n(g('m2_offline', 'dataset_sqnr', 'i16_S1.0'), '.0f')} dB SQNR.
-- **Link:** native USB port, speed = 1 (real time). Zero loss up to {usb_max}x real time, so the margin is {usb_max}x.
+- **Link:** the COM port (CH343 USB-to-UART bridge) at 2,000,000 baud, speed = 1 (real time). It carries about 199 KB/s, so the
+  margin over real time is {com2m_max}x, with zero loss at every speed we tried, because the UART holds the laptop back instead of
+  dropping data. We rejected the native USB port: it is faster on paper, but it loses packets above 4x real time.
 - **Storage:** PSRAM while streaming, then `SAVE` to LittleFS flash: {n(g('m4_board', 'save', 'n'))} bytes of {n(info.get('fs_total'))}
   (room left about {n((info.get('fs_total') or 0) - 4_608_000 - 8192)} bytes). Tools: ESP32S3 Dev Module, USB CDC On Boot Enabled,
   Flash Size 16MB, Partition Scheme 16M Flash (3MB APP/9.9MB FATFS), PSRAM OPI PSRAM.
@@ -270,8 +275,8 @@ A(f"""- **Sampling:** 16 kHz, with the mic's anti-alias filter on, int16, S = 1.
   every count matched its prediction, and a deliberate 3-packet skip was found exactly.
 - **Laptop vs board:** mean {n(m5_main.get('mean_db'), '.3f')} dB, worst {n(m5_main.get('worst_db'), '.2f')} dB. This does not matter:
   classifier accuracy was {n(m5_main.get('acc_laptop_test'), '.3f')} on laptop features and {n(m5_main.get('acc_device_test'), '.3f')} on board features.
-- **Most likely to break:** a louder room or a shout above full scale would clip, because S is fixed. Also, the USB host stalls if the
-  laptop is busy, and lag then builds up. [TEAM: pick the one you believe.]
+- **Most likely to break:** a louder room or a shout above full scale would clip, because S is fixed. Also, if the laptop stalls,
+  the UART link cannot catch up faster than {com2m_max}x, so lag builds up. [TEAM: pick the one you believe.]
 """)
 
 # ================================================================ LLM log + reflection
@@ -287,6 +292,7 @@ A("\nMembers: Ansh Sai Santra, Chaitanya Somu, Joshua Abhram Jacob, Likith Shahi
 
 t = g("demo_run", "unplug_at_s", d=None)
 open(os.path.join(OUT, "form_answers.md"), "w").write(f"""# Form answers (team 25)
+- Port and speed: COM (USB-UART bridge) at 2,000,000 baud, speed 1 (real time)
 - Sampling rate: 16 kHz, anti-alias filter on
 - Format: int16, scale S = 1.0
 - Storage: PSRAM while streaming, then LittleFS flash, {n(g('m4_board', 'save', 'n'))} bytes of {n(info.get('fs_total'))}

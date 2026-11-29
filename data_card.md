@@ -8,7 +8,7 @@ Words are synthetic TTS voices from `speech_pool.npz`; the room adds noise, 50 H
 and a 6726 Hz regulator whine.
 
 **Stream settings.** 16 kHz with the mic's anti-alias filter, int16, S = 1.0, 320 samples per packet, speed = 1
-(real time), port USB. Features computed on the ESP32-S3: win 480 (30 ms), hop 320 (20 ms),
+(real time), port COM at 2,000,000 baud. Features computed on the ESP32-S3: win 480 (30 ms), hop 320 (20 ms),
 nfft 512, 40 HTK mel bands 20 Hz..8 kHz, 10 log10(max(band, 1e-10)).
 
 **Frames per class (clean, not straddling).** {'on': 1176, 'off': 1176, 'stop': 1176, 'go': 1176, '_unknown': 1176, '_silence': 1176}. 49 clean frames per clip; frame 49 of every clip straddles

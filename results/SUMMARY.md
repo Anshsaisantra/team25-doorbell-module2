@@ -104,7 +104,7 @@ Board steps done: m1_board yes, m3_board yes, m2_board_limits yes, m4_speed_limi
 ## Mission 4: full run
 - counts {'packets_sent': 7200, 'packets_pred': 7200, 'frames_ok': 7201, 'frames_ok_pred': 7201, 'seq_gaps': 0, 'seq_gaps_pred': 0, 'bad_crc': 0, 'bad_crc_back': 0, 'samples': 2304000, 'samples_pred': 2304000, 'dup': 0, 'uart_errors': 0, 'expected_features': 7199, 'received_features': 7199, 'lost_features': 0, 'all_match': True}
 - frames per class {'on': 1176, 'off': 1176, 'stop': 1176, 'go': 1176, '_unknown': 1176, '_silence': 1176}, straddling dropped 143
-- SAVE {'n': 4608000, 'us': 10223414, 'crc': 3335744388}
+- SAVE {'n': 4608000, 'us': 34945953, 'crc': 3335744388}
 - skip run: missing frames [9, 10, 11, 199, 200] (predicted [9, 10, 11, 199, 200]), first_sample on grid True, max diff vs full 0.0000 dB
 
 ## Mission 5

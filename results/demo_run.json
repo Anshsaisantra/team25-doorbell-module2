@@ -2,14 +2,14 @@
  "speed": 1.0,
  "info": {
   "cpu_mhz": 240,
-  "heap_free": 287844,
+  "heap_free": 287520,
   "heap_largest": 233460,
   "psram_size": 8388608,
   "psram_free": 8350688,
   "psram_largest": 8257524,
   "flash_chip": 16777216,
   "fs_total": 10354688,
-  "fs_used": 8192,
+  "fs_used": 4628480,
   "stored": 0,
   "where": "none"
  },
@@ -25,14 +25,14 @@
   "where": "psram",
   "store_full": 0,
   "features": 7199,
-  "max_us": 733,
-  "avg_us": 668,
+  "max_us": 731,
+  "avg_us": 669,
   "uart_errors": 0,
   "ms": 143988
  },
  "save": {
   "n": 4608000,
-  "us": 10207429,
+  "us": 29122591,
   "crc": 3335744388
  },
  "counts": {
@@ -69,5 +69,5 @@
   "_unknown": 1176,
   "_silence": 1176
  },
- "unplug_at_s": 155
+ "unplug_at_s": 174
 }

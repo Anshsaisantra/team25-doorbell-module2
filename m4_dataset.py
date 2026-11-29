@@ -75,11 +75,13 @@ def offline():
     return p
 
 
-def board(b, port="USB", speed=1.0, store="psram"):
+def board(b, port="USB", speed=1.0, store="psram", baud=None):
+    if baud:
+        b.set_baud(baud)
     x, clips = all_clips(16000, True)
     pay = pack(x, "i16")
     pred = predictions()
-    out = {"pred": pred, "port": port}
+    out = {"pred": pred, "port": port, "baud": baud}
 
     print(f"  full run: 144 clips at speed={speed} on {port}, store={store} (about {len(x) / 16000 / max(speed, 1e-9):.0f} s)")
     r = flow.stream(b, pay, fmt="i16", speed=speed, store=store, samples_per_packet=SPP, **CFG)
@@ -123,6 +125,8 @@ def board(b, port="USB", speed=1.0, store="psram"):
         print(f"    seq_gaps={r2['board']['seq_gaps']} missing frames {missing} (predicted {pred['skip_lost_frames_pred']})")
         print(f"    first_sample still k*hop after the gaps: {same_first}; max diff vs full run on the same frames {drift:.4f} dB")
     flow.save_json("m4_board", out)
+    if baud:
+        b.set_baud(921600)          # leave the UART at its boot speed for the next step
     return out
 
 

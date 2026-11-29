@@ -4,7 +4,7 @@
     .venv/bin/python demo.py --speed 2       # twice real time, if the video runs long
 
 Every line starts with [mm:ss] since the start, so the unplug/replug timestamp for the form can be read off the video.
-Memo settings: 16 kHz, mic anti-alias filter on, int16, S = 1.0, 320 samples/packet, store = PSRAM,
+Memo settings: COM port at 2,000,000 baud, 16 kHz, mic anti-alias filter on, int16, S = 1.0, 320 samples/packet, store = PSRAM,
 features win 480 / hop 320 / nfft 512 / 40 log-mel.
 """
 import argparse
@@ -25,24 +25,29 @@ def say(msg=""):
     print(f"[{t // 60:02d}:{t % 60:02d}] {msg}", flush=True)
 
 
+MEMO_BAUD = 2_000_000   # memo: COM port (USB-UART bridge) at 2 Mbaud
+
+
 def wait_for_board(tries=60):
+    """Open the COM port and switch it to 2 Mbaud (the board boots its UART at 921,600)."""
     for _ in range(tries):
         usb, com = flow.find_ports()
-        p = usb or com
-        if p:
+        if com:
             try:
-                return flow.open_board(p)
+                b = flow.open_board(com)
+                b.set_baud(MEMO_BAUD)
+                return b
             except Exception:
                 pass
         time.sleep(1)
-    raise SystemExit("board did not come back: check the cable and run `python board_link.py ports`")
+    raise SystemExit("COM port not found: plug a cable into the board's COM socket and run `python board_link.py ports`")
 
 
 def main(speed):
     say("STEP 1  board connected: info()")
     b = wait_for_board()
     info = b.info()
-    say(f"  port {b.ser.port}")
+    say(f"  port {b.ser.port} (COM, USB-UART bridge) at {b.ser.baudrate:,} baud")
     for k in ("cpu_mhz", "psram_size", "psram_free", "flash_chip", "fs_total", "fs_used", "heap_largest"):
         say(f"  {k:13s} {info.get(k, 0):>12,}")
 
