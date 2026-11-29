@@ -1,0 +1,25 @@
+{
+ "win30_hop20_mel40": {
+  "frames_per_s": 50.0,
+  "budget_us": 20000.0,
+  "bytes_back_per_s": 9050.0
+ },
+ "win25_hop10_mel40": {
+  "frames_per_s": 100.0,
+  "budget_us": 10000.0,
+  "bytes_back_per_s": 18100.0
+ },
+ "win30_hop20_mfcc13": {
+  "frames_per_s": 50.0,
+  "budget_us": 20000.0,
+  "bytes_back_per_s": 3650.0
+ },
+ "win25_hop10_mfcc13": {
+  "frames_per_s": 100.0,
+  "budget_us": 10000.0,
+  "bytes_back_per_s": 7300.0
+ },
+ "ops_dft_per_frame": 123360,
+ "trig_calls_dft_per_frame": 246720,
+ "butterflies_fft512": 2304
+}

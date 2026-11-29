@@ -1,0 +1,16 @@
+{
+ "samples": 2304000,
+ "packets": 7200,
+ "end_frames": 1,
+ "feature_frames": 7199,
+ "frames_per_clip": 50,
+ "frames_inside_a_clip": 7056,
+ "frames_straddling": 143,
+ "skip_lost_frames_pred": [
+  9,
+  10,
+  11,
+  199,
+  200
+ ]
+}
