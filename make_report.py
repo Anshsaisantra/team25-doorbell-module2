@@ -69,6 +69,7 @@ m5 = {(r["setting"], r["source"]): r for r in g("m5_results", d=[]) or []}
 m5_main = m5.get(("i16_S1", "board")) or m5.get(("i16_S1", "numpy-sim"), {})
 usb_limits = [r for r in g("m4_speed_limits", d=[]) or [] if r["port"] == "USB"]
 usb_max = max([r["speed"] for r in usb_limits if r["zero_loss"]], default=NA)
+ach = lambda r: r["audio_seconds"] / r["send_seconds"]
 com_ok = bool(rows_where("m1_board", "speed0", port="COM"))
 COM_NOTE = ("" if com_ok else "\n> **Note:** the COM (USB-UART bridge) port did not enumerate on our laptop during these runs, "
             "so only the native USB port was measured. [TEAM: re-run `run_all.py board --redo m1_board m3_board "
@@ -212,8 +213,8 @@ A("### 5. Observations\n" + table(["count", "measured", "predicted"], [
 A(f"\nSkip run: seq_gaps = {g('m4_board', 'skip', 'summary', 'board', 'seq_gaps')}, missing frames {sk.get('missing_frames')} "
   f"(predicted {sk.get('missing_pred')}). first_sample stayed equal to k x hop after the gaps: {sk.get('first_sample_on_grid')}. "
   f"The largest difference from the full run on the same frames was {n(sk.get('max_feature_diff_vs_full'), '.4f')} dB.\n\n")
-A(table(["port", "baud", "speed", "zero loss", "lost frames", "seq_gaps", "bad_crc"],
-        [[r["port"], r["baud"], r["speed"], r["zero_loss"], r.get("lost_features"), g2.get("seq_gaps"), g2.get("bad_crc")]
+A(table(["port", "baud", "speed asked", "speed achieved", "zero loss", "lost frames", "seq_gaps", "bad_crc"],
+        [[r["port"], r["baud"], r["speed"], f"{ach(r):.2f}", r["zero_loss"], r.get("lost_features"), g2.get("seq_gaps"), g2.get("bad_crc")]
          for r in g("m4_speed_limits", d=[]) or [] for g2 in [r.get("board") or {}]]) + COM_NOTE)
 A(f"\nDataset `results/dataset_team25.npz`: frames per class {g('m4_board', 'frames_per_class')}, "
   f"{n(g('m4_board', 'straddling_dropped'))} straddling frames flagged.\n")
@@ -222,8 +223,10 @@ A("### 6. Analysis\nEvery count matched its prediction, so nothing was lost or d
   "would have been labelled 2 to 3 frames early, and labels near clip boundaries would have been wrong for the rest of the stream. "
   "Above 4x real time on USB, loss appears as bad CRCs first (packets cut short when the receive buffer overflows), then sequence gaps, then a "
   "lost END (the board ends by timeout). "
-  f"Fastest zero-loss speed on USB: {usb_max}x real time. "
-  "[TEAM: COM numbers, and how loss appeared there: bad CRCs first, or gaps first.]\n")
+  f"Fastest zero-loss speed on USB: {usb_max}x real time; at 6x the USB-Serial/JTAG port drops packets. "
+  "COM never loses data: the UART paces the laptop (pyserial's write blocks), so asking for more only delivers its ceiling, "
+  "2.85x real time at 921,600 baud and 6.1x at 2,000,000 baud (baud/10 divided by 32,650 B/s). The two ports fail differently: "
+  "COM gets slower, USB gets lossy.\n")
 A("### 7. What we learnt\nCount on both sides and predict every count first. A sequence number only protects labels if the receiver uses it to re-align. [TEAM]\n")
 A("### 8. LLM log\n" + llm_block("[TEAM]"))
 A("\n### Data card\n" + (open(os.path.join(flow.ROOT, "data_card.md")).read().split("\n", 1)[1]

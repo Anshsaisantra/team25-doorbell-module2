@@ -5,12 +5,30 @@ Board steps done: m1_board yes, m3_board yes, m2_board_limits yes, m4_speed_limi
 ## Mission 1: speed=0 throughput (board-timed)
 | port | baud | B/s |
 |---|---|---|
-| USB | 115200 | 178,682 |
-| USB | 921600 | 177,797 |
-| USB | 2000000 | 179,575 |
+| COM | 115200 | 11,647 |
+| COM | 921600 | 92,668 |
+| COM | 2000000 | 198,682 |
+| USB | 115200 | 177,243 |
+| USB | 921600 | 177,243 |
+| USB | 2000000 | 177,243 |
 
 | port | baud | fs | fmt | keeps up at speed=1 |
 |---|---|---|---|---|
+| COM | 115200 | 16000 | f32 | False |
+| COM | 115200 | 16000 | i16 | False |
+| COM | 115200 | 16000 | i8 | False |
+| COM | 115200 | 8000 | i16 | False |
+| COM | 115200 | 8000 | i8 | True |
+| COM | 921600 | 16000 | f32 | True |
+| COM | 921600 | 16000 | i16 | True |
+| COM | 921600 | 16000 | i8 | True |
+| COM | 921600 | 8000 | i16 | True |
+| COM | 921600 | 8000 | i8 | True |
+| COM | 2000000 | 16000 | f32 | True |
+| COM | 2000000 | 16000 | i16 | True |
+| COM | 2000000 | 16000 | i8 | True |
+| COM | 2000000 | 8000 | i16 | True |
+| COM | 2000000 | 8000 | i8 | True |
 | USB | 0 | 16000 | f32 | True |
 | USB | 0 | 16000 | i16 | True |
 | USB | 0 | 16000 | i8 | True |
@@ -19,10 +37,14 @@ Board steps done: m1_board yes, m3_board yes, m2_board_limits yes, m4_speed_limi
 
 | port | samples_per_packet | B/s |
 |---|---|---|
-| USB | 8 | 101,265 |
-| USB | 64 | 174,292 |
-| USB | 320 | 179,575 |
-| USB | 1024 | 177,853 |
+| COM | 8 | 200,230 |
+| COM | 64 | 201,429 |
+| COM | 320 | 199,085 |
+| COM | 1024 | 196,485 |
+| USB | 8 | 99,439 |
+| USB | 64 | 175,776 |
+| USB | 320 | 178,091 |
+| USB | 1024 | 174,313 |
 
 ## Mission 2
 - whine 6726.0 Hz -> aliases to 1274.0 Hz at 8 kHz; measured peak 1274 Hz
@@ -34,8 +56,10 @@ Board steps done: m1_board yes, m3_board yes, m2_board_limits yes, m4_speed_limi
 ## Mission 3: compute time per frame
 | port | slow DFT | speed | feat | us/frame | lag last s | zero loss |
 |---|---|---|---|---|---|---|
-| USB | True | 1.0 | True | 1858507.4375 | 58.93090087454766 | False |
-| USB | False | 1.0 | True | 666.0521042084168 | 0.01448708213865757 | True |
+| USB | True | 1.0 | True | 1858494.15625 | 58.93002724926919 | False |
+| USB | False | 1.0 | True | 669.0340681362726 | 0.014383791014552116 | True |
+| COM | True | 1.0 | True | 1856879.96875 | 58.846444707363844 | False |
+| COM | False | 1.0 | True | 669.1182364729459 | 0.015948000364005566 | True |
 | USB | False | 1 | False | None | None | True |
 | USB | False | 2 | False | None | None | True |
 | USB | False | 4 | False | None | None | True |
@@ -43,23 +67,39 @@ Board steps done: m1_board yes, m3_board yes, m2_board_limits yes, m4_speed_limi
 | USB | False | 16 | False | None | None | False |
 | USB | False | 32 | False | None | None | False |
 | USB | False | 0 | False | None | None | False |
-| USB | False | 1 | True | 669.2825651302605 | 0.014444375410676003 | True |
-| USB | False | 2 | True | 668.3206412825651 | 0.009175334125757217 | True |
-| USB | False | 4 | True | 670.1382765531063 | 0.007463417947292328 | True |
-| USB | False | 8 | True | 1014.1090909090909 | 0.147234957665205 | False |
-| USB | False | 16 | True | 955.4909090909091 | 0.21073975041508675 | False |
-| USB | False | 32 | True | 990.2452830188679 | 0.24468779284507036 | False |
-| USB | False | 0 | True | 968.566037735849 | None | False |
+| USB | False | 1 | True | 666.5671342685371 | 0.014298832975327969 | True |
+| USB | False | 2 | True | 668.3927855711423 | 0.00920008309185505 | True |
+| USB | False | 4 | True | 667.5250501002004 | 0.006645250134170055 | True |
+| USB | False | 8 | True | 990.16 | 0.13965625036507845 | False |
+| USB | False | 16 | True | 948.290909090909 | 0.2109907502308488 | False |
+| USB | False | 32 | True | 974.574074074074 | 0.2451876662671566 | False |
+| USB | False | 0 | True | 959.1481481481482 | None | False |
+| COM | False | 1 | False | None | None | True |
+| COM | False | 2 | False | None | None | True |
+| COM | False | 4 | False | None | None | True |
+| COM | False | 8 | False | None | None | True |
+| COM | False | 16 | False | None | None | True |
+| COM | False | 32 | False | None | None | True |
+| COM | False | 0 | False | None | None | True |
+| COM | False | 1 | True | 670.0040080160321 | 0.015571165829896927 | True |
+| COM | False | 2 | True | 670.1442885771543 | 0.010571500286459923 | True |
+| COM | False | 4 | True | 670.2104208416833 | 0.00823179166764021 | True |
+| COM | False | 8 | True | 710.1322645290581 | 0.4000645000487566 | True |
+| COM | False | 16 | True | 710.2224448897796 | 1.0228786673396826 | True |
+| COM | False | 32 | True | 710.2264529058116 | 1.3345747916027904 | True |
+| COM | False | 0 | True | 710.1022044088177 | None | True |
 
 | variant | us/frame | bytes back/s |
 |---|---|---|
-| win30_hop20_mel40 | 667.5130260521042 | 9,050 |
-| win25_hop10_mel40 | 671.6412825651303 | 18,100 |
-| win30_hop20_mfcc13 | 696.2885771543087 | 3,650 |
-| win25_hop10_mfcc13 | 696.2164328657315 | 7,300 |
+| win30_hop20_mel40 | 669.0140280561122 | 9,050 |
+| win25_hop10_mel40 | 668.2675350701403 | 18,100 |
+| win30_hop20_mfcc13 | 697.2424849699398 | 3,650 |
+| win25_hop10_mfcc13 | 693.5260521042084 | 7,300 |
 
 ## Mission 4: fastest zero-loss speed
-- USB baud 0: 4x real time
+- COM baud 921600: 2.85x real time achieved with zero loss
+- COM baud 2000000: 6.13x real time achieved with zero loss
+- USB baud 0: 4.00x real time achieved with zero loss
 
 ## Mission 4: full run
 - counts {'packets_sent': 7200, 'packets_pred': 7200, 'frames_ok': 7201, 'frames_ok_pred': 7201, 'seq_gaps': 0, 'seq_gaps_pred': 0, 'bad_crc': 0, 'bad_crc_back': 0, 'samples': 2304000, 'samples_pred': 2304000, 'dup': 0, 'uart_errors': 0, 'expected_features': 7199, 'received_features': 7199, 'lost_features': 0, 'all_match': True}

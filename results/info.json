@@ -1,7 +1,20 @@
 {
  "USB": {
   "cpu_mhz": 240,
-  "heap_free": 287520,
+  "heap_free": 287844,
+  "heap_largest": 233460,
+  "psram_size": 8388608,
+  "psram_free": 8350688,
+  "psram_largest": 8257524,
+  "flash_chip": 16777216,
+  "fs_total": 10354688,
+  "fs_used": 4628480,
+  "stored": 0,
+  "where": "none"
+ },
+ "COM": {
+  "cpu_mhz": 240,
+  "heap_free": 287844,
   "heap_largest": 233460,
   "psram_size": 8388608,
   "psram_free": 8350688,

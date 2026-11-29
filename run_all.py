@@ -175,8 +175,9 @@ def report():
     if got("m4_speed_limits"):
         L += ["", "## Mission 4: fastest zero-loss speed"]
         for key in sorted({(r["port"], r["baud"]) for r in J["m4_speed_limits"]}):
-            ok = [r["speed"] for r in J["m4_speed_limits"] if (r["port"], r["baud"]) == key and r["zero_loss"]]
-            L.append(f"- {key[0]} baud {key[1]}: {max(ok) if ok else 'none'}x real time")
+            # achieved speed, not requested: a UART paces the sender, so asking for 32x may deliver 2.85x
+            ok = [r["audio_seconds"] / r["send_seconds"] for r in J["m4_speed_limits"] if (r["port"], r["baud"]) == key and r["zero_loss"]]
+            L.append(f"- {key[0]} baud {key[1]}: {max(ok):.2f}x real time achieved with zero loss" if ok else f"- {key[0]} baud {key[1]}: none")
     if got("m4_board"):
         o = J["m4_board"]
         L += ["", "## Mission 4: full run", f"- counts {o['full_counts']}", f"- frames per class {o['frames_per_class']}, "
