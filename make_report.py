@@ -405,14 +405,52 @@ TEAM = ["Ansh", "Chaitanya", "Joshua", "Likith"]   # roles rotate one place each
 A("\n## Team reflection\n")
 A("| mission | Builder | Measurer | Skeptic | Scribe |\n|---|---|---|---|---|\n" +
   "".join(f"| {m} | " + " | ".join(TEAM[(i - m + 1) % 4] for i in range(4)) + " |\n" for m in range(1, 6)))
-A("\nMembers: Ansh Sai Santra, Chaitanya Somu, Joshua Abhram Jacob, Likith Shahidhar.\n\n"
-  "**What went well.** Predicting every count before streaming meant each surprise was obvious at once: the USB loss at 8x, the bogus "
-  "487 KB/s first throughput figure (it credited lost packets), and the \"32x zero-loss\" COM result that was really 2.85x. "
-  "The laptop build of features.h let us prove the FFT matched NumPy before touching the board.\n\n"
-  "**What we would change.** Ask the LLM questions before measuring, as the brief says; ours came too late to shape the predictions. "
-  "Plug both ports in from the start: our COM port did not appear until late, so the first round measured USB only. "
-  "Keep the board off a shared USB hub: both ports dropped out together once under full-speed load.\n")
+A("\nMembers: Ansh Sai Santra, Chaitanya Somu, Joshua Abhram Jacob, Likith Shahidhar.\n")
+A("""
+**How we used the roles.** We changed roles every mission, so that each of us did every job at least once.
 
+- **Builder:** wrote or changed the code for that mission and flashed the board.
+- **Measurer:** ran the streams, wrote down the numbers, and checked that the board's counts matched ours.
+- **Skeptic:** looked for anything that seemed too good or too strange, and asked "how do we know?"
+- **Scribe:** wrote up the mission record and kept the LLM log.
+
+**What happened in each mission.**
+
+- **Mission 1 (the pipe).** The COM port did not appear at first, so our first round measured the USB port only. Our first USB
+  number, 487 KB/s, looked great, but the Skeptic noticed the same runs said "zero loss: False". The number was counting packets
+  that never arrived. After fixing it, USB was really about 177 KB/s, and COM followed baud/10 almost exactly.
+- **Mission 2 (what to send, where to keep it).** We learnt that the board's memory depends on the Tools menu: PSRAM and the
+  file system only appeared once we picked OPI PSRAM and the 16 MB partition scheme. The aliasing plot matched our prediction
+  exactly: the 6,726 Hz whine showed up at 1,274 Hz.
+- **Mission 3 (features on the board).** The starter code was correct but very slow: about 1.9 seconds per frame when we only had
+  20 milliseconds. After switching to an FFT it took 669 microseconds, and still matched NumPy. Testing the code on the laptop first
+  saved us many re-flashes.
+- **Mission 4 (nothing lost).** We predicted every count before streaming (7,200 packets, 7,199 frames), so it was easy to see that
+  nothing was lost. When we dropped three packets on purpose, exactly the five frames we expected went missing, and the labels after
+  the gap stayed correct. One result fooled us at first: COM said "zero loss at 32x", but it was really only reaching 2.85x.
+- **Mission 5 (laptop vs board).** The board and the laptop agreed to 0.004 dB with int16, so a model trained on the laptop would
+  work on the board. Taking away the anti-alias filter at 8 kHz almost halved the classifier's accuracy, which showed us why the
+  filter matters.
+
+**What went well.**
+
+- Writing a prediction before every run. Each surprise stood out straight away, because a number did not match what we expected.
+- Checking the board against NumPy on the same samples. It told us any difference came from the data we sent, not from bugs.
+- Keeping a log of every error. When something broke, we could see whether it had happened before.
+
+**What was hard.**
+
+- Hardware problems that were not in our code: a missing COM port, a USB hub that dropped both ports at once, and uploads to
+  GitHub timing out on our network.
+- Results that looked right but were wrong (the 487 KB/s, and "32x with zero loss"). We learnt to check the actual speed achieved,
+  not the speed we asked for.
+
+**What we would change next time.**
+
+- Ask the two LLM questions before measuring, as the brief says. Ours came too late to help our predictions.
+- Plug in both ports from day one, and keep the board directly on the laptop, not on a hub.
+- Unplug both cables in the power-cut test. With one cable still in, the board stays powered and the test proves nothing.
+""")
 t = g("demo_run", "unplug_at_s", d=None)
 open(os.path.join(OUT, "form_answers.md"), "w").write(f"""# Form answers (team 25)
 - Port and speed: COM (USB-UART bridge) at 2,000,000 baud, speed 1 (real time)
