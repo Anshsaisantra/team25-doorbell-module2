@@ -4,3 +4,6 @@ build/
 tests/feat_host
 *.orig
 .DS_Store
+.omc/
+speech_pool.npz
+results/dataset_team25_numpy_preview.npz
