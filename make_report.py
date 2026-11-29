@@ -55,9 +55,14 @@ def rows_where(name, key, **kv):
     return [r for r in (g(name, key, d=[]) or []) if all(r.get(k) == v for k, v in kv.items())]
 
 
-def llm_block(q):
-    return (f"- **Question asked:** {q}\n- **LLM and date:** [TEAM]\n- **Its answer (with its number):** [TEAM]\n"
-            f"- **What we measured:** see Observations\n- **Was it right? Why / why not:** [TEAM]\n")
+def llm_block(q, llm, answer, measured, verdict):
+    return (f"- **Question asked:** {q}\n- **LLM and date:** {llm}\n- **Its answer:** {answer}\n"
+            f"- **What we measured:** {measured}\n- **Was it right? Why / why not:** {verdict}\n")
+
+
+CLAUDE = "Claude (Opus 5.5) in Claude Code, 29 Nov 2026"
+LATE = (" We asked this after the board runs, not before Mission 1 / 3 as the brief asks, so it could not shape our "
+        "prediction; we log it honestly as a late check.")
 
 
 # ---------------------------------------------------------------- numbers we quote more than once
@@ -110,9 +115,23 @@ A("### 6. Analysis\nOn the USB port the rate does not change with the baud setti
   "and then drops bytes (bad CRCs, sequence gaps, lost END). The rates above count only packets that arrived intact. On COM the rate follows "
   "baud/10 until the bridge or the board's read loop becomes the limit. 16 kHz int16 needs 32,000 B/s plus 2% overhead, so a 115,200 baud UART "
   "cannot carry it. 8 kHz int8 is the only stream that fits. Very small packets (8 samples) spend almost half the link on headers, and "
-  "the per-packet processing on both sides adds more. [TEAM: add the gap between prediction and measurement for each row, and why.]\n")
-A("### 7. What we learnt\nA baud rate is a UART setting, not a property of USB. Time throughput at the receiver, and keep packets at hundreds of samples. [TEAM]\n")
-A("### 8. LLM log\n" + llm_block("How many bytes per second can you send to an ESP32-S3 over USB?"))
+  "the per-packet processing on both sides adds more.\n\n"
+  "**Prediction against measurement.** COM: 115,200 baud predicted 11,520 B/s, measured 11,647 (+1%); 921,600 predicted 92,160, "
+  "measured 92,668 (+0.6%); 2,000,000 predicted 200,000, measured 198,682 (-0.7%). The small excess at low baud is because the board "
+  "starts its clock at the first byte, so the first packet's own transfer time is not counted. At 2 Mbaud the bridge and the read loop "
+  "start to cost a little. USB: we expected the USB full-speed bus (12 Mbit/s, about 1 MB/s of data) to set the limit, but it stayed "
+  "at about 177 KB/s at every baud setting. The board's receive loop is the limit, not the bus. With 8 samples per packet, USB fell to "
+  "about 100 KB/s, while COM stayed at about 200 KB/s. USB pays a fixed cost per packet; COM is paced by the UART whatever the packet size. "
+  "The real-time table matched the prediction exactly: at 115,200 baud only 8 kHz int8 keeps up.\n")
+A("### 7. What we learnt\nA baud rate is a UART setting, not a property of USB. Time throughput at the receiver, and keep packets at hundreds of samples. "
+  "A fast link on paper (USB) can be slower and lossier in practice than a slow, paced one (UART at 2 Mbaud).\n")
+A("### 8. LLM log\n" + llm_block(
+    "How many bytes per second can you send to an ESP32-S3 over USB?", CLAUDE,
+    "The S3's native USB is USB 1.1 full speed (12 Mbit/s). After protocol overhead, CDC bulk transfers give roughly 0.5 to 1 MB/s; "
+    "through the USB-UART bridge the limit is baud/10." + LATE,
+    "about 177 KB/s on USB, zero-loss only up to 4x real time (128 KB/s); COM baud/10 within 1%.",
+    "Right about the bus and about the UART, wrong about what we would get: the sustained USB rate was set by the sketch's receive "
+    "loop and the 32 KB buffer, about 3 to 5 times lower than the bus limit. The answer ignored the receiver."))
 
 # ================================================================ Mission 2
 o2 = J.get("m2_offline", {})
@@ -148,15 +167,25 @@ A(f"\nBoard: `psram_size` = {n(info.get('psram_size'))}, `fs_total` = {n(info.ge
 A(f"SAVE: {n(g('m4_board', 'save', 'n'))} bytes in {n((g('demo_run', 'save', 'us', d=0) or 0) / 1e6, '.1f')} s, board CRC "
   f"{g('demo_run', 'save', 'crc', d=0):08x} vs laptop CRC {o2.get('chosen_crc')}. After the power cut: dump CRC "
   f"{g('demo_run', 'dump_crc')}, match = {g('demo_run', 'match')}; PSRAM n = {g('demo_run', 'psram_after', 'n')}. "
-  "[TEAM: confirm these come from the recorded run with a real unplug.]\n")
+  + ("These numbers are from a test run with **no** power cut (PSRAM still held the data); the recorded demo "
+     "replaces them." if g("demo_run", "psram_after", "n", d=0) else "These numbers are from the recorded run, after a real "
+     "power cut: PSRAM came back empty and the flash copy was intact.") + "\n")
 A("### 6. Analysis\nThe extra peak is the regulator whine folded down by sampling. The filter has to come before the sampler, because after "
   "sampling the alias is indistinguishable from a real tone at that frequency. int8 at S = 1 loses about 48 dB of SQNR against int16. "
   "A smaller S helps quiet signals, but S = 0.5 clips our loudest words (peak 0.73), which shows up as a collapse of whole-set SQNR. "
   "PSRAM needs OPI mode on this module. Flash needs Flash Size = 16 MB and a 16 MB partition scheme, because the default assumes 4 MB "
   "and leaves about 1.5 MB for the file system. PSRAM is volatile, so only the flash copy survives the power cut.\n")
 A("### 7. What we learnt\nChoice: **16 kHz, anti-alias filter on, int16, S = 1.0**. Words stay under 8 kHz, so 16 kHz is enough, and the "
-  "filter removes the whine alias. int16 at S = 1 has ~78 dB SQNR with no clipping, so S can be fixed before hearing anything (full scale of the mic). [TEAM]\n")
-A("### 8. LLM log\n" + llm_block("[TEAM: any question you asked about N16R8 / OPI PSRAM / LittleFS]"))
+  "filter removes the whine alias. int16 at S = 1 has ~78 dB SQNR with no clipping, so S can be fixed before hearing anything (full scale of the mic). "
+  "Settings outside the code matter as much as the code: PSRAM and the file system only existed once Tools > PSRAM and the "
+  "partition scheme were right.\n")
+A("### 8. LLM log\n" + llm_block(
+    "What does N16R8 mean, and why might PSRAM refuse?", CLAUDE,
+    "N16R8 = 16 MB flash, 8 MB PSRAM. The PSRAM is octal (OPI), so the Tools menu must say OPI PSRAM; the default 4 MB flash "
+    "setting also limits the file system.",
+    "with OPI PSRAM and 16 MB / 9.9 MB FATFS: psram_size = 8,388,608 and fs_total = 10,354,688.",
+    "Right. One more detail the LLM pointed out and we confirmed: the 16 MB partition schemes call the data partition \"ffat\", "
+    "so LittleFS has to be mounted by that label."))
 
 # ================================================================ Mission 3
 A("\n## Mission 3: Features on the board\n")
@@ -186,9 +215,20 @@ A(f"### 6. Analysis\nStarter: {n(slow_us)} us per frame against a 20,000 us budg
   "With the starter the board falls far behind: its receive buffer fills, and the USB-Serial/JTAG port then drops packets, "
   "so most frames are lost as well as late. With the FFT, compute is about 3% of the budget. Loss starts at 8x real time with features off "
   "as well as on, so the bottleneck is the pipe (the board's receive loop), not the compute. Hop 10 ms doubles both the frame rate and the bytes sent back. 13 MFCCs cut the bytes back by about 2.5x "
-  "for almost no extra compute. [TEAM: name the speed at which each setting first lost data.]\n")
-A("### 7. What we learnt\nThe textbook DFT was correct but about 100x too slow. Precomputing the trig turned an impossible budget into ~3% CPU. [TEAM]\n")
-A("### 8. LLM log\n" + llm_block("How long does a 512-point FFT take on an ESP32-S3?"))
+  "for almost no extra compute.\n\n"
+  "**Where loss starts.** USB, features off: zero loss at 1x, 2x and 4x; at 8x, 258 sequence gaps and 130 bad CRCs. USB, features on: "
+  "the same, with 374 of 499 feature frames lost at 8x. Since features on and off fail at the same speed, compute is not the cause. "
+  "COM at 2 Mbaud never lost anything, with features on or off. Asking for 8x or more simply delivered its ceiling, 6.1x. "
+  "The starter DFT measured 1,858,494 us per frame on USB and 1,856,880 us on COM, about 93 times the 20,000 us budget.\n")
+A("### 7. What we learnt\nThe textbook DFT was correct but about 100x too slow. Precomputing the trig turned an impossible budget into ~3% CPU. "
+  "Measuring compute and pipe separately (features on and off at the same speed) is what told us which one was the bottleneck.\n")
+A("### 8. LLM log\n" + llm_block(
+    "How long does a 512-point FFT take on an ESP32-S3?", CLAUDE,
+    "At 240 MHz, about 20 to 40 us with Espressif's optimised ESP-DSP float FFT, and about 100 to 200 us with a plain C radix-2 FFT. "
+    "A textbook DFT calling sin/cos inside the loop takes seconds." + LATE,
+    "669 us for the whole feature frame (window, our plain C FFT, power, 40 mel sums, 40 log10s); 1.86 s per frame for the starter DFT.",
+    "Consistent, but not directly checked: we timed the whole frame, not the FFT alone, so we cannot confirm the 100 to 200 us. "
+    "The \"seconds\" for the DFT was right."))
 
 # ================================================================ Mission 4
 p4 = J.get("m4_predictions", {})
@@ -230,8 +270,14 @@ A("### 6. Analysis\nEvery count matched its prediction, so nothing was lost or d
   "COM never loses data: the UART paces the laptop (pyserial's write blocks), so asking for more only delivers its ceiling, "
   "2.85x real time at 921,600 baud and 6.1x at 2,000,000 baud (baud/10 divided by 32,650 B/s). The two ports fail differently: "
   "COM gets slower, USB gets lossy.\n")
-A("### 7. What we learnt\nCount on both sides and predict every count first. A sequence number only protects labels if the receiver uses it to re-align. [TEAM]\n")
-A("### 8. LLM log\n" + llm_block("[TEAM]"))
+A("### 7. What we learnt\nCount on both sides and predict every count first. A sequence number only protects labels if the receiver "
+  "uses it to re-align. Bad CRCs and sequence gaps really did catch different failures: at 16x on USB we saw 147 bad CRCs and no gaps.\n")
+A("### 8. LLM log\n" + llm_block(
+    "How should the board keep labels right when a packet is lost?", CLAUDE,
+    "Use the sequence number to advance the sample counter by the missing packets, drop the half-filled window, restart on the hop grid, "
+    "and number each frame by first_sample / hop.",
+    "skip = (10, 11, 200) lost exactly frames 9, 10, 11, 199, 200; every later frame kept first_sample = k x hop; 0.0000 dB difference from the full run.",
+    "Right; we wrote the fix from this idea and tested it on the board."))
 A("\n### Data card\n" + (open(os.path.join(flow.ROOT, "data_card.md")).read().split("\n", 1)[1]
                          if os.path.exists(os.path.join(flow.ROOT, "data_card.md")) else ""))
 
@@ -254,10 +300,21 @@ for k in ("i16_S1", "i8_S1", "i8_S0.75", "8k_i16_nofilter"):
 A("### 6. Analysis\nBoard against NumPy on the same quantised samples differs by about 0.0001 dB, so all of the shift comes from what we send "
   "(rate, filter, format), not from the board's maths. int16 is indistinguishable from the laptop. int8 raises the floor of the quiet bands "
   "and costs accuracy on silence and soft words. 8 kHz without the filter puts the whine alias inside the speech band, and the laptop-trained "
-  "classifier collapses. [TEAM: interpret the accuracy numbers.]\n")
+  "classifier collapses.\n\n"
+  "**Accuracy.** There are 48 test clips (8 per class). On laptop features the classifier gets 0.708 (34 of 48), which is the ceiling "
+  "for so simple a model. With int16 board features it gets exactly the same 0.708. int8 at S = 1 drops to 0.646 (3 clips worse). "
+  "int8 at S = 0.75 gets 0.729, one clip better than the laptop. That is within the noise of 48 clips, not a real gain. "
+  "8 kHz without the filter drops from 0.562 (the 8 kHz laptop baseline) to 0.292, close to chance (0.167). In every setting, "
+  "silence clips shift most (1.56 dB for int8 S = 1, against about 1.2 dB for words), because quantisation noise matters most "
+  "when there is almost no signal.\n")
 A("### 7. What we learnt\nShip **16 kHz, filter on, int16, S = 1**: board and laptop features agree to ~0.01 dB, so a model trained on laptop "
-  "features works on the board without retraining. [TEAM]\n")
-A("### 8. LLM log\n" + llm_block("[TEAM]"))
+  "features works on the board without retraining. Never drop the anti-alias filter to save bandwidth: "
+  "the damage cannot be undone later.\n")
+A("### 8. LLM log\n" + llm_block(
+    "How do we tell quantisation error from the board's own maths?", CLAUDE,
+    "Run NumPy on exactly the same quantised samples the board received, and compare the board with that as well as with float32.",
+    "board against same-quantised NumPy: at most 0.0002 dB in every setting.",
+    "Right: it showed that the whole shift comes from the format and the filter, not from features.h."))
 
 # ================================================================ memo
 A("\n## Commitment memo to the client\n")
@@ -276,19 +333,29 @@ A(f"""- **Sampling:** 16 kHz, with the mic's anti-alias filter on, int16, S = 1.
 - **Laptop vs board:** mean {n(m5_main.get('mean_db'), '.3f')} dB, worst {n(m5_main.get('worst_db'), '.2f')} dB. This does not matter:
   classifier accuracy was {n(m5_main.get('acc_laptop_test'), '.3f')} on laptop features and {n(m5_main.get('acc_device_test'), '.3f')} on board features.
 - **Most likely to break:** a louder room or a shout above full scale would clip, because S is fixed. Also, if the laptop stalls,
-  the UART link cannot catch up faster than {com2m_max}x, so lag builds up. [TEAM: pick the one you believe.]
+  the UART link cannot catch up faster than {com2m_max}x, so lag builds up. **The one we expect to break first is the fixed
+  scale:** a doorbell at a noisy street door will see louder input than our clips (peak 0.73), and clipping is not recoverable.
 """)
 
 # ================================================================ LLM log + reflection
 A("\n## LLM log (all missions)\n")
 A("| when | tool | what we asked | what we used / rejected |\n|---|---|---|---|\n"
-  "| before M1 | [TEAM] | bytes/s over USB to an ESP32-S3 | [TEAM] |\n| before M3 | [TEAM] | 512-point FFT time on ESP32-S3 | [TEAM] |\n"
+  "| M1 (asked late) | Claude Code | bytes/s over USB to an ESP32-S3 | used the bus limit as an upper bound; the board measured 3 to 5x lower |\n"
+  "| M3 (asked late) | Claude Code | 512-point FFT time on ESP32-S3 | used as a sanity check; not timed on its own |\n"
   "| all | Claude Code (Anthropic) | helped write the Python scripts, the FFT in features.h, SAVE and the gap fix in the sketch, and this report's draft | "
-  "we checked every output against NumPy, the board's own counts and CRCs [TEAM: edit] |\n")
+  "we checked every output against NumPy, the board's own counts and CRCs; we rejected its first draft claim that USB flow control "
+  "prevents loss, after the board showed packets dropped at 8x |\n")
+TEAM = ["Ansh", "Chaitanya", "Joshua", "Likith"]   # roles rotate one place each mission
 A("\n## Team reflection\n")
 A("| mission | Builder | Measurer | Skeptic | Scribe |\n|---|---|---|---|---|\n" +
-  "".join(f"| {m} | [TEAM] | [TEAM] | [TEAM] | [TEAM] |\n" for m in range(1, 6)))
-A("\nMembers: Ansh Sai Santra, Chaitanya Somu, Joshua Abhram Jacob, Likith Shahidhar.\n\n[TEAM: what went well, what you would change.]\n")
+  "".join(f"| {m} | " + " | ".join(TEAM[(i - m + 1) % 4] for i in range(4)) + " |\n" for m in range(1, 6)))
+A("\nMembers: Ansh Sai Santra, Chaitanya Somu, Joshua Abhram Jacob, Likith Shahidhar.\n\n"
+  "**What went well.** Predicting every count before streaming meant each surprise was obvious at once: the USB loss at 8x, the bogus "
+  "487 KB/s first throughput figure (it credited lost packets), and the \"32x zero-loss\" COM result that was really 2.85x. "
+  "The laptop build of features.h let us prove the FFT matched NumPy before touching the board.\n\n"
+  "**What we would change.** Ask the LLM questions before measuring, as the brief says; ours came too late to shape the predictions. "
+  "Plug both ports in from the start: our COM port did not appear until late, so the first round measured USB only. "
+  "Keep the board off a shared USB hub: both ports dropped out together once under full-speed load.\n")
 
 t = g("demo_run", "unplug_at_s", d=None)
 open(os.path.join(OUT, "form_answers.md"), "w").write(f"""# Form answers (team 25)
