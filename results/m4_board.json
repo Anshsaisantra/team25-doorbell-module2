@@ -1,0 +1,187 @@
+{
+ "pred": {
+  "samples": 2304000,
+  "packets": 7200,
+  "end_frames": 1,
+  "feature_frames": 7199,
+  "frames_per_clip": 50,
+  "frames_inside_a_clip": 7056,
+  "frames_straddling": 143,
+  "skip_lost_frames_pred": [
+   9,
+   10,
+   11,
+   199,
+   200
+  ]
+ },
+ "port": "USB",
+ "full": {
+  "ok": true,
+  "expected_features": 7199,
+  "lost_features": 0,
+  "bad_crc_back": 0,
+  "packets_sent": 7200,
+  "bytes_sent": 4608000,
+  "send_seconds": 144.00030133221298,
+  "audio_seconds": 144.0,
+  "board": {
+   "why": "end",
+   "frames_ok": 7201,
+   "bad_crc": 0,
+   "bad_len": 0,
+   "seq_gaps": 0,
+   "dup": 0,
+   "samples": 2304000,
+   "stored": 4608000,
+   "where": "psram",
+   "store_full": 0,
+   "features": 7199,
+   "max_us": 729,
+   "avg_us": 668,
+   "uart_errors": 0,
+   "ms": 143987
+  },
+  "ready": {
+   "fs": 16000,
+   "fmt": "i16",
+   "win": 480,
+   "hop": 320,
+   "nfft": 512,
+   "out": 40,
+   "feat": 1,
+   "store": "psram",
+   "cap": 4608000
+  },
+  "n_features": 7199,
+  "compute_us_mean": 668.5453535213225,
+  "compute_us_max": 729,
+  "lag_s_median": 0.014322124421596527,
+  "lag_s_max": 0.023768125101923943,
+  "lag_s_last": 0.014351957477629185
+ },
+ "full_counts": {
+  "packets_sent": 7200,
+  "packets_pred": 7200,
+  "frames_ok": 7201,
+  "frames_ok_pred": 7201,
+  "seq_gaps": 0,
+  "seq_gaps_pred": 0,
+  "bad_crc": 0,
+  "bad_crc_back": 0,
+  "samples": 2304000,
+  "samples_pred": 2304000,
+  "dup": 0,
+  "uart_errors": 0,
+  "expected_features": 7199,
+  "received_features": 7199,
+  "lost_features": 0,
+  "all_match": true
+ },
+ "dataset": "/Users/ananyasaisantra/Downloads/edge_ai_assignment2/results/dataset_team25.npz",
+ "frames_per_class": {
+  "on": 1176,
+  "off": 1176,
+  "stop": 1176,
+  "go": 1176,
+  "_unknown": 1176,
+  "_silence": 1176
+ },
+ "straddling_dropped": 143,
+ "store_crc": {
+  "board": {
+   "where": "psram",
+   "n": 4608000,
+   "crc": 3335744388
+  },
+  "laptop": "c6d36b84",
+  "match": true
+ },
+ "save": {
+  "n": 4608000,
+  "us": 10223414,
+  "crc": 3335744388
+ },
+ "skip": {
+  "summary": {
+   "ok": true,
+   "expected_features": 7199,
+   "lost_features": 5,
+   "bad_crc_back": 0,
+   "packets_sent": 7197,
+   "bytes_sent": 4608000,
+   "send_seconds": 144.00034991651773,
+   "audio_seconds": 144.0,
+   "board": {
+    "why": "end",
+    "frames_ok": 7198,
+    "bad_crc": 0,
+    "bad_len": 0,
+    "seq_gaps": 3,
+    "dup": 0,
+    "samples": 2304000,
+    "stored": 0,
+    "where": "none",
+    "store_full": 0,
+    "features": 7194,
+    "max_us": 731,
+    "avg_us": 667,
+    "uart_errors": 0,
+    "ms": 143987
+   },
+   "ready": {
+    "fs": 16000,
+    "fmt": "i16",
+    "win": 480,
+    "hop": 320,
+    "nfft": 512,
+    "out": 40,
+    "feat": 1,
+    "store": "none",
+    "cap": 0
+   },
+   "n_features": 7194,
+   "compute_us_mean": 667.944676118988,
+   "compute_us_max": 731,
+   "lag_s_median": 0.014310124795883894,
+   "lag_s_max": 0.019604332745075226,
+   "lag_s_last": 0.014413665980100632
+  },
+  "counts": {
+   "packets_sent": 7197,
+   "packets_pred": 7197,
+   "frames_ok": 7198,
+   "frames_ok_pred": 7198,
+   "seq_gaps": 3,
+   "seq_gaps_pred": 3,
+   "bad_crc": 0,
+   "bad_crc_back": 0,
+   "samples": 2304000,
+   "samples_pred": 2304000,
+   "dup": 0,
+   "uart_errors": 0,
+   "expected_features": 7199,
+   "received_features": 7194,
+   "lost_features": 5,
+   "all_match": true
+  },
+  "missing_frames": [
+   9,
+   10,
+   11,
+   199,
+   200
+  ],
+  "missing_pred": [
+   9,
+   10,
+   11,
+   199,
+   200
+  ],
+  "missing_match": true,
+  "first_sample_on_grid": true,
+  "frames_compared": 7194,
+  "max_feature_diff_vs_full": 0.0
+ }
+}

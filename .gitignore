@@ -8,3 +8,7 @@ tests/feat_host
 speech_pool.npz
 results/dataset_team25_numpy_preview.npz
 TEAMS.csv
+report/
+results/m4_full_raw.npz
+results/m5_board_*.npz
+results/*.log

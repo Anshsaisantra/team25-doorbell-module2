@@ -1,0 +1,77 @@
+{
+ "info": {
+  "cpu_mhz": 240,
+  "heap_free": 287520,
+  "heap_largest": 233460,
+  "psram_size": 8388608,
+  "psram_free": 8350688,
+  "psram_largest": 8257524,
+  "flash_chip": 16777216,
+  "fs_total": 10354688,
+  "fs_used": 4628480,
+  "stored": 0,
+  "where": "none"
+ },
+ "sram_reply": "ERR alloc sram want=100000000 largest=229364",
+ "sram_largest": 229364,
+ "sram_seconds_i16_16k": 7.167625,
+ "sram_fill": {
+  "seconds": 7,
+  "bytes": 224000,
+  "board": {
+   "why": "timeout",
+   "frames_ok": 55,
+   "bad_crc": 77,
+   "bad_len": 2,
+   "seq_gaps": 0,
+   "dup": 0,
+   "samples": 17600,
+   "stored": 35200,
+   "where": "sram",
+   "store_full": 0,
+   "features": 0,
+   "max_us": 0,
+   "avg_us": 0,
+   "uart_errors": 0,
+   "ms": 229
+  },
+  "crc_board": {
+   "where": "sram",
+   "n": 35200,
+   "crc": 2902024272
+  },
+  "crc_laptop": "b01c1f3a",
+  "match": false
+ },
+ "psram_reply": "ERR alloc psram want=100000000 largest=8257524",
+ "psram_largest": 8257524,
+ "psram_seconds_i16_16k": 258.047625,
+ "psram_fill": {
+  "seconds": 252,
+  "bytes": 8064000,
+  "board": {
+   "why": "timeout",
+   "frames_ok": 55,
+   "bad_crc": 3401,
+   "bad_len": 44,
+   "seq_gaps": 0,
+   "dup": 0,
+   "samples": 17600,
+   "stored": 35200,
+   "where": "psram",
+   "store_full": 0,
+   "features": 0,
+   "max_us": 0,
+   "avg_us": 0,
+   "uart_errors": 0,
+   "ms": 229
+  },
+  "crc_board": {
+   "where": "psram",
+   "n": 35200,
+   "crc": 2902024272
+  },
+  "crc_laptop": "615cace9",
+  "match": false
+ }
+}

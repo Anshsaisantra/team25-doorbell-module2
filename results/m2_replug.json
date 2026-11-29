@@ -1,0 +1,20 @@
+{
+ "after_replug": false,
+ "crc_flash": {
+  "where": "flash",
+  "n": 4608000,
+  "crc": 3335744388
+ },
+ "crc_psram": {
+  "where": "psram",
+  "n": 0,
+  "crc": 0
+ },
+ "laptop_crc": "c6d36b84",
+ "save_crc": 3335744388,
+ "dump_seconds": 6.66070294380188,
+ "dump_bytes": 4608000,
+ "dump_crc": "c6d36b84",
+ "dump_matches_sent": true,
+ "psram_survived": false
+}

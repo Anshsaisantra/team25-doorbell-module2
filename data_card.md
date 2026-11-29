@@ -11,15 +11,15 @@ and a 6726 Hz regulator whine.
 (real time), port USB. Features computed on the ESP32-S3: win 480 (30 ms), hop 320 (20 ms),
 nfft 512, 40 HTK mel bands 20 Hz..8 kHz, 10 log10(max(band, 1e-10)).
 
-**Frames per class (clean, not straddling).** (fills in after the board run). 49 clean frames per clip; frame 49 of every clip straddles
+**Frames per class (clean, not straddling).** {'on': 1176, 'off': 1176, 'stop': 1176, 'go': 1176, '_unknown': 1176, '_silence': 1176}. 49 clean frames per clip; frame 49 of every clip straddles
 into the next clip and is flagged, not labelled (143 frames).
 
-**What was lost and how we know.** Full run: packets sent None, board frames_ok
-None (packets + END), seq_gaps None, bad_crc None,
-bad_crc_back None, samples None of None,
-features None of None (lost None).
+**What was lost and how we know.** Full run: packets sent 7200, board frames_ok
+7201 (packets + END), seq_gaps 0, bad_crc 0,
+bad_crc_back 0, samples 2304000 of 2304000,
+features 7199 of 7199 (lost 0).
 Sequence numbers detect missing packets; CRC detects damaged ones. A deliberate skip of packets (10, 11, 200)
-lost exactly frames None (predicted None), and every later frame kept its
+lost exactly frames [9, 10, 11, 199, 200] (predicted [9, 10, 11, 199, 200]), and every later frame kept its
 first_sample = k*hop, so labels did not shift.
 
 **Known problems.** Synthetic voices only; one room per team; the whine sits in the top mel bands of every clip;

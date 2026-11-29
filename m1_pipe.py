@@ -39,7 +39,9 @@ def _rate(r, fmt, spp):
     """Measured bytes/s on the wire, timed by the BOARD (first byte .. last frame), so write() buffering can't lie."""
     if not r.get("ok") or not r["board"].get("ms"):
         return None
-    return flow.wire_bytes(r["bytes_sent"], FMT_BYTES[fmt], spp) / (r["board"]["ms"] / 1000)
+    # count only packets that arrived intact: a lossy run must not be credited with the whole payload
+    good = min(r["board"]["frames_ok"], r["packets_sent"])
+    return good * (FMT_BYTES[fmt] * spp + 13) / (r["board"]["ms"] / 1000)
 
 
 def board(usb, com, seconds=3):

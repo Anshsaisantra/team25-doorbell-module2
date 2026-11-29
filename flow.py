@@ -116,7 +116,7 @@ def summary_of(r):
     keep = ("ok", "error", "expected_features", "lost_features", "bad_crc_back", "packets_sent", "bytes_sent",
             "send_seconds", "audio_seconds", "board", "ready")
     out = {k: r[k] for k in keep if k in r}
-    if r.get("ok"):
+    if "features" in r:                  # keep timings even when the summary never came (e.g. slow DFT)
         us, lag = np.asarray(r["compute_us"]), np.asarray(r["lag_s"])
         out.update(n_features=int(len(r["features"])),
                    compute_us_mean=float(us.mean()) if us.size else None,

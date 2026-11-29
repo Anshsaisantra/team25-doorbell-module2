@@ -79,7 +79,7 @@ def verify_flash(a, ask=True):
         time.sleep(2)
     usb, com = open_ports(a)
     b = usb or com
-    out = {"after_replug": True}
+    out = {"after_replug": ask}   # False = CRC check without a power cut
     out["crc_flash"] = b.crc("flash")
     out["crc_psram"] = b.crc("psram")
     out["laptop_crc"] = f"{zlib.crc32(pay):08x}"
