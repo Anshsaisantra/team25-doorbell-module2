@@ -339,12 +339,68 @@ A(f"""- **Sampling:** 16 kHz, with the mic's anti-alias filter on, int16, S = 1.
 
 # ================================================================ LLM log + reflection
 A("\n## LLM log (all missions)\n")
-A("| when | tool | what we asked | what we used / rejected |\n|---|---|---|---|\n"
-  "| M1 (asked late) | Claude Code | bytes/s over USB to an ESP32-S3 | used the bus limit as an upper bound; the board measured 3 to 5x lower |\n"
-  "| M3 (asked late) | Claude Code | 512-point FFT time on ESP32-S3 | used as a sanity check; not timed on its own |\n"
-  "| all | Claude Code (Anthropic) | helped write the Python scripts, the FFT in features.h, SAVE and the gap fix in the sketch, and this report's draft | "
-  "we checked every output against NumPy, the board's own counts and CRCs; we rejected its first draft claim that USB flow control "
-  "prevents loss, after the board showed packets dropped at 8x |\n")
+A("All questions went to Claude (Opus 5.5) in Claude Code. Most were about errors and odd results during the board runs. "
+  "For each one we wrote down what we asked, what it said, and what we checked ourselves before believing it.\n\n")
+LOG = [
+    ("M1", "Only one port shows up: /dev/cu.usbmodem… \"USB JTAG/serial debug unit\". Where is the COM port?",
+     "The DevKitC-1 has two USB-C sockets. The one in use is the S3's own USB (Espressif 303A:1001); COM is the other socket, "
+     "through a USB-UART bridge chip. Plug a second data cable into it.",
+     "A second cable showed /dev/cu.usbmodem5C372774001, a WCH CH343 (1A86:55D3); the board answered PING at 115,200, 921,600 "
+     "and 2,000,000 baud."),
+    ("M1", "USB at speed=0 reports 487,378 B/s, but the same run says zero_loss=False and why=timeout. Is 487 KB/s real?",
+     "No. The rate divided the whole payload by the board's time, but most packets never arrived intact. Count only packets that "
+     "arrived (frames_ok).",
+     "Fixed _rate() in m1_pipe.py: USB is really about 177 KB/s, and COM at 2 Mbaud 198,682 B/s. We had nearly reported a number "
+     "2.7 times too high."),
+    ("M1", "OSError: [Errno 6] Device not configured in the middle of the samples_per_packet sweep, and the COM port vanished.",
+     "Both ports dropped at once, which points at the USB hub, not the board. The CH343 was still on the bus but macOS had "
+     "dropped its serial device. Plug the board straight into the Mac.",
+     "With the USB cable directly in the Mac, the whole M1/M3/M4 re-run finished without a disconnect."),
+    ("M2", "PSRAM: will the board refuse store=psram?",
+     "N16R8 means 16 MB flash and 8 MB octal (OPI) PSRAM. Tools > PSRAM must be OPI PSRAM, and Flash Size 16MB with a 16 MB "
+     "partition scheme, or fs_total stays small. Those schemes name the data partition \"ffat\", so LittleFS must mount by that label.",
+     "INFO showed psram_size = 8,388,608 and fs_total = 10,354,688 after flashing with those settings."),
+    ("M2", "FileNotFoundError: speech_pool.npz must be in the same folder as team_audio.py, but the file was there earlier.",
+     "A git branch switch removed it: it was tracked on the branch we left and not on the one we switched to. Restore it from the "
+     "old branch's git object.",
+     "Restored with git show; the git hash (936a697) and size (13,023,582 bytes) matched the original, and team_audio.py ran again."),
+    ("M2", "After the replug, the demo printed PSRAM n=4608000 -> survived. PSRAM is supposed to be volatile.",
+     "The board never lost power: with two cables in, unplugging one leaves the other powering it. Unplug both.",
+     "Checked: PSRAM still held the recording, which proves no power cut. The recorded demo must pull both cables."),
+    ("M3", "Slow DFT run: board summary None, lost_features 467 of 499, and no compute_us in our results.",
+     "The DFT takes about 2 s per frame, so the summary arrives long after our wait ends, and the script dropped the timings of "
+     "the frames that did come back. Keep them even when the summary is missing.",
+     "Changed summary_of() in flow.py: starter DFT 1,858,507 us per frame against 669 us for our FFT."),
+    ("M3", "serial.serialutil.SerialException: device reports readiness to read but returned no data, during the slow DFT on USB.",
+     "The reader thread hit the port while the board was stalled and flooding its buffer. The stream helper re-syncs, so check "
+     "that the next rows are sane.",
+     "The run carried on, and the next rows (FFT, sweep) all completed with zero loss at 1x to 4x."),
+    ("M3", "Features off and on both lose data at 8x on USB. Shouldn't turning features off make it faster?",
+     "If both fail at the same speed, compute is not the bottleneck; the board's receive loop and its USB-Serial/JTAG buffer are.",
+     "Confirmed: features off at 8x gave 258 sequence gaps and 130 bad CRCs; the FFT uses only about 3% of the time budget."),
+    ("M4", "COM at 921,600 baud shows zero_loss=True at speed 32. That needs about 1 MB/s; the UART only carries 92 KB/s.",
+     "Check the speed actually achieved (audio seconds / send seconds). A UART blocks pyserial's write, so it slows the sender "
+     "instead of dropping data.",
+     "Achieved speed capped at 2.85x (921,600) and 6.1x (2 Mbaud). We now report achieved speed, and chose COM at 2 Mbaud for the memo."),
+    ("M4", "How should the board keep labels right when a packet is lost?",
+     "Advance the sample count by the missing packets, drop the half-filled window, restart on the hop grid, and number frames by "
+     "first_sample / hop.",
+     "skip = (10, 11, 200) lost exactly frames 9, 10, 11, 199, 200; later frames kept first_sample = k x hop."),
+    ("M4", "SAVE took 34.9 s this time against 10.2 s before. Is flash failing?",
+     "Probably not: the file already existed, so LittleFS had to delete and rewrite blocks. Check the CRC rather than the time.",
+     "The CRC matched (c6d36b84) both times, so the data is fine. We did not test the cause further."),
+    ("M1 (late)", "How many bytes per second can you send to an ESP32-S3 over USB?",
+     "Full speed USB, 12 Mbit/s: about 0.5 to 1 MB/s with CDC.",
+     "About 177 KB/s; the board, not the bus, set the limit. Asked after measuring, so it did not shape our prediction."),
+    ("M3 (late)", "How long does a 512-point FFT take on an ESP32-S3?",
+     "About 20 to 40 us with ESP-DSP, and 100 to 200 us in plain C.",
+     "669 us for the whole feature frame; we did not time the FFT on its own. Asked after measuring."),
+]
+A("| mission | what we asked (error or result) | what the LLM said | what we checked / did |\n|---|---|---|---|\n" +
+  "".join(f"| {m} | {q.replace('|', '/')} | {a.replace('|', '/')} | {c.replace('|', '/')} |\n" for m, q, a, c in LOG))
+A("\nWe also used Claude Code to write and debug the Python scripts, the FFT in features.h, SAVE and the packet-loss fix in the "
+  "sketch, and to draft this report. We rejected one of its claims: its first draft said USB flow control prevents loss, and the "
+  "board showed packets dropped at 8x.\n")
 TEAM = ["Ansh", "Chaitanya", "Joshua", "Likith"]   # roles rotate one place each mission
 A("\n## Team reflection\n")
 A("| mission | Builder | Measurer | Skeptic | Scribe |\n|---|---|---|---|---|\n" +
