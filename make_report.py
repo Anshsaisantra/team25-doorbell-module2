@@ -56,11 +56,11 @@ def rows_where(name, key, **kv):
 
 
 def llm_block(q, llm, answer, measured, verdict):
-    return (f"- **Question asked:** {q}\n- **LLM and date:** {llm}\n- **Its answer:** {answer}\n"
+    return (f"- **Question asked:** {q}\n- **LLM:** {llm}\n- **Its answer:** {answer}\n"
             f"- **What we measured:** {measured}\n- **Was it right? Why / why not:** {verdict}\n")
 
 
-CLAUDE = "Claude (Opus 5.5) in Claude Code, 29 Nov 2026"
+CLAUDE = "Claude (Opus 5.5) in Claude Code"
 LATE = (" We asked this after the board runs, not before Mission 1 / 3 as the brief asks, so it could not shape our "
         "prediction; we log it honestly as a late check.")
 
@@ -380,7 +380,7 @@ html = f"<html><head><meta charset='utf-8'><style>{css}</style></head><body>{mar
 hp = os.path.join(OUT, "report.html")
 open(hp, "w").write(html)
 chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-pdf = os.path.join(OUT, "report.pdf")
+pdf = os.path.join(OUT, "Edge_AI Assignment2.pdf")
 subprocess.run([chrome, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", hp],
                capture_output=True, timeout=120)
 print(f"wrote {OUT}/report.md and {pdf if os.path.exists(pdf) else '(PDF failed: open report.html and print to PDF)'}; "
